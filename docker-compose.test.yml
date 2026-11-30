@@ -1,0 +1,16 @@
+services:
+  postgres-test:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sentry_test
+      POSTGRES_USER: sentry
+      POSTGRES_PASSWORD: sentry
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  rabbitmq-test:
+    image: rabbitmq:3
+    ports:
+      - "5673:5672"

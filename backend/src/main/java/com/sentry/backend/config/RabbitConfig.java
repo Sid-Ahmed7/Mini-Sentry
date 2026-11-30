@@ -36,6 +36,11 @@ public class RabbitConfig {
     }
 
     @Bean
+    DirectExchange deadExchange() {
+        return new DirectExchange(CommonConstants.DEAD_EXCHANGE);
+    }
+
+    @Bean
     Binding deadBinding(Queue deadQueue, DirectExchange deadExchange) {
         return BindingBuilder.bind(deadQueue).to(deadExchange).with(CommonConstants.DEAD_KEY);
     }

@@ -18,8 +18,8 @@ import jakarta.persistence.LockModeType;
 public interface IssueRepository extends JpaRepository<Issue, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT i FROM Issue i WHERE i.projectId = :projectId AND i.fingerprint = :fingerprint")
-    Optional<Issue> findForUpdate(@Param("projectId") UUID projectId, @Param("fingerprint") String fingerprint);
+    @Query("SELECT i FROM Issue i WHERE i.projectId = :projectId AND i.fingerprints = :fingerprints")
+    Optional<Issue> findForUpdate(@Param("projectId") UUID projectId, @Param("fingerprints") String fingerprints);
 
     Page<Issue> findByProjectIdAndStatus(UUID projectId, IssueStatus status, Pageable pageable);
 

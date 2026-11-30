@@ -15,9 +15,9 @@ public interface OccurrenceRepository extends JpaRepository<Occurrence, UUID> {
     List<Occurrence> findTop20ByIssueIdOrderByReceivedAtDesc(UUID issueId);
 
     @Modifying
-    @Query("DELETE FROM ErrorEvent e WHERE e.receivedAt < :cutoff")
+    @Query("DELETE FROM Occurrence e WHERE e.receivedAt < :cutoff")
     Integer deleteOlderThan(@Param("cutoff") Instant cutoff);
 
-    @Query(value = "SELECT date_trunc('hour', received_at) as bucket, count(*) as total FROM error_event WHERE issue_id = :issueId AND received_at > now() - interval '24 hours' GROUP BY 1 ORDER BY 1", nativeQuery = true)
+    @Query(value = "SELECT date_trunc('hour', received_at) as bucket, count(*) as total FROM occurrence WHERE issue_id = :issueId AND received_at > now() - interval '24 hours' GROUP BY 1 ORDER BY 1", nativeQuery = true)
     List<Object[]> hourlyCounts(@Param("issueId") UUID issueId);
 }

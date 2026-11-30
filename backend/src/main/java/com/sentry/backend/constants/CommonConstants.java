@@ -87,6 +87,9 @@ public static final Charset STANDARD_CHARSETS = StandardCharsets.UTF_8;
 
     /*SourceMap */
     public static final String BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    public static final int MAX_SOURCEMAP_BYTES = 5 * 1024 * 1024;
+    public static final int MAX_MAPS_PER_PROJECT = 500;
+    public static final Pattern SOURCEMAP_FILE_PATTERN = Pattern.compile("^[A-Za-z0-9._\\-]{1,200}$");
 
     /*LiveStream */
     public static final Integer MAX_STREAMS = 100;
@@ -96,5 +99,11 @@ public static final Charset STANDARD_CHARSETS = StandardCharsets.UTF_8;
     public static final int MAX_FAILURES = 5;
     public static final long WINDOW_MILLS = 15 * 60 * 1000L;
 
+    /*IssueController */
+    public static final Integer MAX_PAGE_SIZE = 50;
+
+    /*ProjectController */
+    public static final Pattern ORIGIN = Pattern.compile("^https?://[A-Za-z0-9.-]{1,253}(:\\d{1,5})?$");
+    public static final Integer MAX_PROJECTS = 50;
 
 }
