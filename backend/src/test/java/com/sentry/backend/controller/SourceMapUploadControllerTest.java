@@ -61,7 +61,7 @@ class SourceMapUploadControllerTest {
 
     @BeforeEach
     void setUp() {
-        project = new Project(PROJECT_ID, "Test Project", "pubkey", TOKEN_HASH, "", Instant.now());
+        project = new Project(PROJECT_ID, "Test Project", "pubkey", TOKEN_HASH, "", Instant.now(), null, null);
     }
 
     @Test

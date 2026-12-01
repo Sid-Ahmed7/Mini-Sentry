@@ -39,7 +39,7 @@ class ProjectControllerTest {
 
     @Test
     void list_returnsProjects() throws Exception {
-        Project project = new Project(UUID.randomUUID(), "My App", "pub_key", "tok_hash", "", Instant.now());
+        Project project = new Project(UUID.randomUUID(), "My App", "pub_key", "tok_hash", "", Instant.now(), null, null);
         when(projectRepository.findAllByOrderByCreatedAtAsc()).thenReturn(List.of(project));
 
         mockMvc.perform(get("/api/projects"))
@@ -58,7 +58,7 @@ class ProjectControllerTest {
 
     @Test
     void create_validRequest_returns201() throws Exception {
-        Project saved = new Project(UUID.randomUUID(), "New App", "pub_key", "tok_hash", "", Instant.now());
+        Project saved = new Project(UUID.randomUUID(), "New App", "pub_key", "tok_hash", "", Instant.now(), null, null);
         when(projectRepository.count()).thenReturn(0L);
         when(projectRepository.save(any())).thenReturn(saved);
 

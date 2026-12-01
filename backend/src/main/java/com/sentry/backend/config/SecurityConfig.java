@@ -34,6 +34,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.context.MessageSource;
 
 import com.sentry.backend.common.CurrentLocale;
+import com.sentry.backend.security.GitHubOAuth2UserService;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
@@ -45,9 +46,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
     private final MessageSource messageSource;
+    private final GitHubOAuth2UserService gitHubOAuth2UserService;
 
-    public SecurityConfig(MessageSource messageSource) {
+    public SecurityConfig(MessageSource messageSource, GitHubOAuth2UserService gitHubOAuth2UserService) {
         this.messageSource = messageSource;
+        this.gitHubOAuth2UserService = gitHubOAuth2UserService;
     }
 
     @Bean
@@ -67,6 +70,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/api/ingest/**").permitAll()
                 .requestMatchers("/api/ingest/**", "/api/upload/**").permitAll()
+                .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/me", "/actuator/health").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
@@ -75,6 +79,9 @@ public class SecurityConfig {
                 .logoutUrl("/api/auth/logout")
                 .deleteCookies("MS_SESSION")
                 .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.NO_CONTENT.value())))
+            .oauth2Login(oauth2 -> oauth2
+                .userInfoEndpoint(ui -> ui.userService(gitHubOAuth2UserService))
+                .defaultSuccessUrl("/", true))
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .headers(header -> header

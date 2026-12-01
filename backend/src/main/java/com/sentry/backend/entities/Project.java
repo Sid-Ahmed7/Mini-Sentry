@@ -13,13 +13,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Entity 
+@Entity
 @Table(name = "project")
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
-@AllArgsConstructor 
 public class Project {
 
     @Id 
@@ -40,6 +42,12 @@ public class Project {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(name = "repository_name")
+    private String repositoryName;
+
+    @Column(name = "repository_url", length = 500)
+    private String repositoryUrl;
 
     public List<String> getAllOrigins(){
         if(origins == null || origins.isBlank()) {

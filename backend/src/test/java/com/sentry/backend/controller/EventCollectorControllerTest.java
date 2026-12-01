@@ -60,7 +60,7 @@ class EventCollectorControllerTest {
     @Test
     void ingest_validRequest_returns202() throws Exception {
         UUID projectId = UUID.randomUUID();
-        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now());
+        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now(), null, null);
         when(ingestLimits.allowIp(anyString())).thenReturn(true);
         when(ingestLimits.allowProject(anyString())).thenReturn(true);
         when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
@@ -91,7 +91,7 @@ class EventCollectorControllerTest {
     @Test
     void ingest_wrongKey_returns401() throws Exception {
         UUID projectId = UUID.randomUUID();
-        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now());
+        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now(), null, null);
         when(ingestLimits.allowIp(anyString())).thenReturn(true);
         when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
 
@@ -119,7 +119,7 @@ class EventCollectorControllerTest {
     @Test
     void ingest_invalidPayload_returns400() throws Exception {
         UUID projectId = UUID.randomUUID();
-        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now());
+        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now(), null, null);
         when(ingestLimits.allowIp(anyString())).thenReturn(true);
         when(ingestLimits.allowProject(anyString())).thenReturn(true);
         when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
@@ -136,7 +136,7 @@ class EventCollectorControllerTest {
     @Test
     void ingest_rabbitDown_returns503() throws Exception {
         UUID projectId = UUID.randomUUID();
-        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now());
+        Project project = new Project(projectId, "App", PUBLIC_KEY, "hash", "", java.time.Instant.now(), null, null);
         when(ingestLimits.allowIp(anyString())).thenReturn(true);
         when(ingestLimits.allowProject(anyString())).thenReturn(true);
         when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));

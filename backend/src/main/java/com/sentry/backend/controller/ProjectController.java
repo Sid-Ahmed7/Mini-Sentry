@@ -60,7 +60,7 @@ public class ProjectController {
             }
         }
         String uploadToken = Secrets.randomHex(32);
-        Project saved = projectRepository.save(new Project(null, projectRequest.name().trim(), Secrets.randomHex(24), Secrets.sha256Hex(uploadToken), String.join(",", origins), Instant.now()));
+        Project saved = projectRepository.save(new Project(null, projectRequest.name().trim(), Secrets.randomHex(24), Secrets.sha256Hex(uploadToken), String.join(",", origins), Instant.now(), null, null));
         ProjectResponse projectResponse = new ProjectResponse(saved.getId(), saved.getName(), saved.getPublicKey(), saved.getAllOrigins(), saved.getCreatedAt());
         return new CreatedProjectResponse(projectResponse, uploadToken);
     }

@@ -12,6 +12,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,8 +20,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
-@Entity 
-@Table(name = "issue")
+@Entity
+@Table(name = "issue", indexes = {
+    @Index(name = "idx_issue_project_status", columnList = "project_id, status"),
+    @Index(name = "idx_issue_last_seen", columnList = "last_seen DESC"),
+    @Index(name = "idx_issue_fingerprint", columnList = "project_id, fingerprints")
+})
 @NoArgsConstructor 
 @AllArgsConstructor 
 @Getter 

@@ -8,13 +8,20 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
-@Entity 
-@Table(name = "source_map")
+@Entity
+@Table(name = "source_map",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "app_release", "file"}),
+    indexes = {
+        @Index(name = "idx_source_map_lookup", columnList = "project_id, app_release, file")
+    }
+)
 @Getter
 @Setter
 @AllArgsConstructor 
