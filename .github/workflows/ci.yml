@@ -31,12 +31,11 @@ jobs:
           distribution: temurin
           cache: maven
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Run tests
         working-directory: backend
         env:
+          DOCKER_API_VERSION: "1.41"
+          TESTCONTAINERS_RYUK_DISABLED: "true"
           APP_ADMIN_USER_USERNAME: ${{ secrets.TEST_ADMIN_USERNAME }}
           APP_ADMIN_USER_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
           APP_INGEST_LIMITS_MAX_BODY_BYTES: 524288
