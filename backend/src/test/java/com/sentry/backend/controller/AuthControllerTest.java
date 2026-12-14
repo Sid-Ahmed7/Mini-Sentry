@@ -24,8 +24,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.sentry.backend.config.AppProperties;
+import com.sentry.backend.repository.MemberRepository;
+import com.sentry.backend.security.GitHubOAuth2UserService;
 
-@WebMvcTest(AuthController.class)
+@WebMvcTest(value = AuthController.class,
+            excludeAutoConfiguration = org.springframework.boot.security.oauth2.client.autoconfigure.servlet.OAuth2ClientWebSecurityAutoConfiguration.class)
 @EnableConfigurationProperties(AppProperties.class)
 @ActiveProfiles("test")
 class AuthControllerTest {
@@ -33,6 +36,8 @@ class AuthControllerTest {
     @Autowired MockMvc mockMvc;
 
     @MockitoBean AuthenticationManager authenticationManager;
+    @MockitoBean GitHubOAuth2UserService gitHubOAuth2UserService;
+    @MockitoBean MemberRepository memberRepository;
 
     @Test
     void login_validCredentials_returns200() throws Exception {

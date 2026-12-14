@@ -28,13 +28,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.sentry.backend.config.AppProperties;
 import com.sentry.backend.entities.Project;
 import com.sentry.backend.exceptions.InvalidPayloadException;
+import com.sentry.backend.repository.MemberRepository;
 import com.sentry.backend.repository.ProjectRepository;
+import com.sentry.backend.security.GitHubOAuth2UserService;
 import com.sentry.backend.security.IngestLimits;
 import com.sentry.backend.validation.PayloadValidator;
 
 import tools.jackson.databind.json.JsonMapper;
 
-@WebMvcTest(EventCollectorController.class)
+@WebMvcTest(value = EventCollectorController.class,
+            excludeAutoConfiguration = org.springframework.boot.security.oauth2.client.autoconfigure.servlet.OAuth2ClientWebSecurityAutoConfiguration.class)
 @EnableConfigurationProperties(AppProperties.class)
 @ActiveProfiles("test")
 class EventCollectorControllerTest {
@@ -45,6 +48,8 @@ class EventCollectorControllerTest {
     @MockitoBean PayloadValidator payloadValidator;
     @MockitoBean IngestLimits ingestLimits;
     @MockitoBean RabbitTemplate rabbitTemplate;
+    @MockitoBean GitHubOAuth2UserService gitHubOAuth2UserService;
+    @MockitoBean MemberRepository memberRepository;
 
     @TestConfiguration
     static class TestConfig {

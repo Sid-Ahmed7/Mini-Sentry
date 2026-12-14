@@ -2,6 +2,7 @@ package com.sentry.backend.constants;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import lombok.NoArgsConstructor;
@@ -101,9 +102,16 @@ public static final Charset STANDARD_CHARSETS = StandardCharsets.UTF_8;
 
     /*IssueController */
     public static final Integer MAX_PAGE_SIZE = 50;
-
+    public static final Set<String> SORTABLE_FIELDS = Set.of("lastSeen", "firstSeen", "eventCount");
+    public static final int MAX_BULK = 100;
+    
     /*ProjectController */
     public static final Pattern ORIGIN = Pattern.compile("^https?://[A-Za-z0-9.-]{1,253}(:\\d{1,5})?$");
     public static final Integer MAX_PROJECTS = 50;
+
+    public static final int GITHUB_REPOS_MAX_PAGE = 50;
+    public static final int GITHUB_REPOS_MAX_PER_PAGE = 100;
+    public static final String GITHUB_REPO_NAME_PATTERN = "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$";
+    public static final String GITHUB_REPO_URL_PATTERN = "^https://github\\.com/[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$";
 
 }

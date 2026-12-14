@@ -21,7 +21,9 @@ import com.sentry.backend.dto.request.CreateProjectRequest;
 import com.sentry.backend.dto.response.CreatedProjectResponse;
 import com.sentry.backend.dto.response.ProjectResponse;
 import com.sentry.backend.entities.Project;
+
 import com.sentry.backend.exceptions.ApiException;
+import com.sentry.backend.mapping.ProjectMapper;
 import com.sentry.backend.repository.ProjectRepository;
 import com.sentry.backend.security.Secrets;
 
@@ -41,7 +43,7 @@ public class ProjectController {
 
     @GetMapping
     public List<ProjectResponse> list() {
-        return projectRepository.findAllByOrderByCreatedAtAsc().stream().map(project -> new ProjectResponse(project.getId(), project.getName(), project.getPublicKey(), project.getAllOrigins(), project.getCreatedAt())).toList();
+        return projectRepository.findAllByOrderByCreatedAtAsc().stream().map(ProjectMapper::toResponse).toList();
     }
 
     @PostMapping
@@ -61,8 +63,7 @@ public class ProjectController {
         }
         String uploadToken = Secrets.randomHex(32);
         Project saved = projectRepository.save(new Project(null, projectRequest.name().trim(), Secrets.randomHex(24), Secrets.sha256Hex(uploadToken), String.join(",", origins), Instant.now(), null, null));
-        ProjectResponse projectResponse = new ProjectResponse(saved.getId(), saved.getName(), saved.getPublicKey(), saved.getAllOrigins(), saved.getCreatedAt());
-        return new CreatedProjectResponse(projectResponse, uploadToken);
+        return new CreatedProjectResponse(ProjectMapper.toResponse(saved), uploadToken);
     }
 
     @DeleteMapping("/{id}")

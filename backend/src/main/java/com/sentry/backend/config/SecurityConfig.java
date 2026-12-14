@@ -15,10 +15,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
@@ -34,6 +35,8 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.context.MessageSource;
 
 import com.sentry.backend.common.CurrentLocale;
+import com.sentry.backend.entities.Member;
+import com.sentry.backend.repository.MemberRepository;
 import com.sentry.backend.security.GitHubOAuth2UserService;
 
 import jakarta.servlet.DispatcherType;
@@ -62,8 +65,7 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(csrfHandler)
-                .ignoringRequestMatchers(""))
+                .csrfTokenRequestHandler(csrfHandler))
             .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
             .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
             .authorizeHttpRequests(auth -> auth
@@ -72,6 +74,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/ingest/**", "/api/upload/**").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/me", "/actuator/health").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -81,7 +88,8 @@ public class SecurityConfig {
                 .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.NO_CONTENT.value())))
             .oauth2Login(oauth2 -> oauth2
                 .userInfoEndpoint(ui -> ui.userService(gitHubOAuth2UserService))
-                .defaultSuccessUrl("/", true))
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/?github=pending"))
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .headers(header -> header
@@ -109,15 +117,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    UserDetailsService userDetailsService(AppProperties properties, PasswordEncoder encoder) {
+    UserDetailsService userDetailsService(AppProperties properties, PasswordEncoder encoder, MemberRepository memberRepository) {
         String password = properties.adminUser().password();
         if (password == null || password.length() < 12) {
             throw new IllegalStateException(messageSource.getMessage("error.admin.password", null, CurrentLocale.getCurrentLocale()));
         }
-        return new InMemoryUserDetailsManager(User.withUsername(properties.adminUser().username())
+         UserDetails admin = User.withUsername(properties.adminUser().username())
             .password(encoder.encode(password))
             .roles("ADMIN")
-        .build());
+            .build();
+
+        return username -> {
+            if (admin.getUsername().equals(username)) {
+                return User.withUserDetails(admin).build();
+            }
+            Member member = memberRepository.findByUsername(username)
+                .filter(m -> m.getPasswordHash() != null && !m.getPasswordHash().isBlank())
+                .orElseThrow(() -> new UsernameNotFoundException(username));
+            return User.withUsername(member.getUsername())
+                .password(member.getPasswordHash())
+                .roles(member.getRole().name())
+                .disabled(!member.isEnabled())
+                .build();
+        };
     }
 
     @Bean
@@ -135,8 +157,7 @@ public class SecurityConfig {
         }
 
         @Override
-        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-                throws ServletException, IOException {
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
             CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
             if (token != null) {
                 token.getToken();

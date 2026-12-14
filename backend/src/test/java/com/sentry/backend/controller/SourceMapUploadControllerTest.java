@@ -26,13 +26,16 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.sentry.backend.config.AppProperties;
 import com.sentry.backend.constants.CommonConstants;
 import com.sentry.backend.entities.Project;
+import com.sentry.backend.repository.MemberRepository;
 import com.sentry.backend.repository.ProjectRepository;
 import com.sentry.backend.repository.SourceMapRepository;
+import com.sentry.backend.security.GitHubOAuth2UserService;
 import com.sentry.backend.security.IngestLimits;
 import com.sentry.backend.security.Secrets;
 import com.sentry.backend.services.sourceMap.SourceMapService;
 
-@WebMvcTest(SourceMapUploadController.class)
+@WebMvcTest(value = SourceMapUploadController.class,
+            excludeAutoConfiguration = org.springframework.boot.security.oauth2.client.autoconfigure.servlet.OAuth2ClientWebSecurityAutoConfiguration.class)
 @EnableConfigurationProperties(AppProperties.class)
 @ActiveProfiles("test")
 class SourceMapUploadControllerTest {
@@ -51,6 +54,12 @@ class SourceMapUploadControllerTest {
 
     @MockitoBean
     private IngestLimits ingestLimits;
+
+    @MockitoBean
+    private GitHubOAuth2UserService gitHubOAuth2UserService;
+
+    @MockitoBean
+    private MemberRepository memberRepository;
 
     private static final UUID PROJECT_ID = UUID.randomUUID();
     private static final String VALID_TOKEN = "upload-secret-token";

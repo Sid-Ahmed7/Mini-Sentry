@@ -14,8 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sentry.backend.dto.request.ChangeRoleRequest;
 import com.sentry.backend.dto.request.CreateMemberRequest;
+import com.sentry.backend.dto.response.MemberResponse;
 import com.sentry.backend.entities.Member;
+import com.sentry.backend.mapping.MemberMapper;
 import com.sentry.backend.services.members.MembersService;
 
 import jakarta.validation.Valid;
@@ -45,6 +48,12 @@ public class MembersController {
     public Member toggle(@PathVariable UUID id) {
         return membersService.toggleEnabled(id);
     }
+
+    @PatchMapping("/{id}/role")
+    public MemberResponse changeRole(@PathVariable UUID id, @Valid @RequestBody ChangeRoleRequest membersRoles) {
+        return MemberMapper.toResponse(membersService.changeMemberRole(id, membersRoles.role()));
+    }
+
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

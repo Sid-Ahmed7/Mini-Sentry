@@ -61,6 +61,16 @@ public class MembersService implements IMembersService {
 
     @Override
     @Transactional
+    public Member changeMemberRole(UUID id, Roles role) {
+        Member member = memberRepository.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,messageSource.getMessage("member.notFound", new Object[]{id}, CurrentLocale.getCurrentLocale())));
+        member.setRole(role);
+        return memberRepository.save(member);
+    }
+
+
+
+    @Override
+    @Transactional
     public void delete(UUID id) {
         if (!memberRepository.existsById(id)) {
             throw new ApiException(HttpStatus.NOT_FOUND,messageSource.getMessage("member.notFound", new Object[]{id}, CurrentLocale.getCurrentLocale()));

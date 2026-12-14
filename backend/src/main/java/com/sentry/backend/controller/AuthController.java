@@ -79,6 +79,10 @@ public class AuthController {
     @GetMapping("/me")
     public Map<String, Object> me(Authentication auth) {
         boolean logged = auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
-        return logged ? Map.of("authenticated", true, "username", auth.getName()) : Map.of("authenticated", false);
+        if (!logged) {
+            return Map.of("authenticated", false);
+        }
+        boolean admin = auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return Map.of("authenticated", true, "username", auth.getName(), "admin", admin);
     }
 }
