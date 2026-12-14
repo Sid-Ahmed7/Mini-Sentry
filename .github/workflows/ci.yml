@@ -33,6 +33,18 @@ jobs:
 
       - name: Run tests
         working-directory: backend
+        env:
+          APP_ADMIN_USER_USERNAME: ${{ secrets.TEST_ADMIN_USERNAME }}
+          APP_ADMIN_USER_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
+          APP_INGEST_LIMITS_MAX_BODY_BYTES: 524288
+          APP_INGEST_LIMITS_PROJECT_RATE_PER_SEC: 10
+          APP_INGEST_LIMITS_PROJECT_BURST: 50
+          APP_INGEST_LIMITS_IP_RATE_PER_SEC: 20
+          APP_INGEST_LIMITS_IP_BURST: 100
+          APP_ALERTS_ENABLED: false
+          APP_ALERTS_TO: test@example.com
+          SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID: ${{ secrets.TEST_GITHUB_CLIENT_ID }}
+          SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_SECRET: ${{ secrets.TEST_GITHUB_CLIENT_SECRET }}
         run: mvn verify --batch-mode
 
       - name: Publish unit test results
