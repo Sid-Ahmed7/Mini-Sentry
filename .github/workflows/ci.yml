@@ -34,7 +34,6 @@ jobs:
       - name: Run tests
         working-directory: backend
         env:
-          DOCKER_API_VERSION: "1.41"
           TESTCONTAINERS_RYUK_DISABLED: "true"
           APP_ADMIN_USER_USERNAME: ${{ secrets.TEST_ADMIN_USERNAME }}
           APP_ADMIN_USER_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
