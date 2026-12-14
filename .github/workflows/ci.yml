@@ -53,7 +53,7 @@ jobs:
         if: always()
         with:
           name: JUnit (unit)
-          path: backend/target/surefire-reports/*.xml
+          path: backend/target/surefire-reports/TEST-*.xml
           reporter: java-junit
           fail-on-error: true
 
@@ -62,7 +62,7 @@ jobs:
         if: always()
         with:
           name: JUnit (integration)
-          path: backend/target/failsafe-reports/*.xml
+          path: backend/target/failsafe-reports/TEST-*.xml
           reporter: java-junit
           fail-on-error: true
 
